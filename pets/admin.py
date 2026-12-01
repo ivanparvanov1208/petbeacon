@@ -1,12 +1,9 @@
 from django import forms
 from django.contrib import admin
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language
 from .models import Pet, Vaccination, MedicalRecord, Medication, VetVisit, Reminder, VetReview
 
 
-admin.site.site_header = _("PetBeacon · Администрация")
-admin.site.site_title = _("PetBeacon — Администрация")
-admin.site.index_title = _("Център за управление")
 admin.site.index_template = "admin/petcare_index.html"
 
 
@@ -31,17 +28,17 @@ class VetVisitInline(admin.TabularInline):
 
 
 class ReminderInlineForm(forms.ModelForm):
-    """Inline form that leaves ``owner`` out.
+    """Inline form that leaves ``owner`` and ``language`` out.
 
     ``Reminder.owner`` is a non-nullable FK to ``User``. Exposing it inside the
     Pet inline would be meaningless (the owner is whoever the pet belongs to),
     but omitting it without filling it in makes every inline save attempt
-    ``owner = NULL``. The value is assigned in ``PetAdmin.save_formset``.
+    ``owner = NULL``. Both values are assigned in ``PetAdmin.save_formset``.
     """
 
     class Meta:
         model = Reminder
-        exclude = ('owner',)
+        exclude = ('owner', 'language')
 
 
 class ReminderInline(admin.TabularInline):
@@ -67,10 +64,13 @@ class PetAdmin(admin.ModelAdmin):
         ``save_formset`` defined on the inline itself is never invoked.
         """
         if formset.model is Reminder:
+            language = get_language() or 'bg'
             for reminder_form in formset.forms:
                 instance = reminder_form.instance
                 if instance.owner_id is None:
                     instance.owner_id = request.user.pk
+                if instance.pk is None:
+                    instance.language = language
         super().save_formset(request, form, formset, change)
 
 

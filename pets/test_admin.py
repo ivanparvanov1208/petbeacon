@@ -28,6 +28,9 @@ class PetAdminInlineTests(TestCase):
         self.assertContains(response, 'petcare-admin-pet')
         self.assertContains(response, 'Грижа за всеки любимец')
         self.assertContains(response, 'css/admin.css')
+        self.assertContains(response, 'admin/css/base.css')
+        self.assertNotContains(response, 'Управление на база данни')
+        self.assertNotContains(response, 'Център за управление')
 
     def test_creating_pet_with_inline_reminder_assigns_owner(self):
         response = self.client.post(reverse('admin:pets_pet_add'), {

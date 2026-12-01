@@ -122,9 +122,6 @@ msgstr "PetBeacon Portal"
 msgid "PetBeacon подпомага ветеринарната практика с пациентски досиета, медицинска история и проследяване на последващи грижи."
 msgstr "PetBeacon supports veterinary practices with patient records, medical histories, and follow-up care tracking."
 
-msgid "PetBeacon — Администрация"
-msgstr "PetBeacon — Administration"
-
 msgid "PetBeacon — Грижа и здраве за вашия любимец"
 msgstr "PetBeacon — Care and health for your companion"
 
@@ -2152,9 +2149,6 @@ msgstr "Search by reminder or pet…"
 msgid "Търси"
 msgstr "Search"
 
-msgid "Управление на база данни за домашни любимци"
-msgstr "Pet care database administration"
-
 msgid "Управление на личните данни и контактна информация."
 msgstr "Manage your personal details and contact information."
 
@@ -2205,9 +2199,6 @@ msgstr "Service price"
 
 msgid "Цена на услугата (центове)"
 msgstr "Service price (cents)"
-
-msgid "Център за управление"
-msgstr "Control center"
 
 msgid "Чака плащане"
 msgstr "Awaiting payment"

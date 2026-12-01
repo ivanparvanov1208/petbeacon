@@ -7,7 +7,7 @@ from django.core.signing import TimestampSigner
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateformat import format as date_format
+from django.utils.formats import date_format
 from django.utils.translation import gettext as _, override
 
 

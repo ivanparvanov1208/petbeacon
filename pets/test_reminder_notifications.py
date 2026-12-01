@@ -72,6 +72,9 @@ class ReminderNotificationCommandTests(TestCase):
         self.assertIn('Milo', message.body)
         self.assertIn('Milo', message.alternatives[0][0])
         self.assertIn('https://petbeacon.test/', message.alternatives[0][0])
+        self.assertNotIn('DATETIME_FORMAT', message.body)
+        self.assertNotIn('DATETIME_FORMAT', message.alternatives[0][0])
+        self.assertRegex(message.body, r'\b20\d{2}\b')
 
         reminder.refresh_from_db()
         self.assertIsNotNone(reminder.email_notification_sent_at)

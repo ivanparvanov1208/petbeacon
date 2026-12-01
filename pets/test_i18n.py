@@ -286,8 +286,10 @@ class TranslationRenderingTests(DefaultLanguageMixin, TestCase):
             self.assertIn("yr", pet.age_display)
             pet.birth_date = today
             self.assertEqual(pet.age_display, "0 days")
-            pet.birth_date = date(today.year - 1, today.month, today.day - 1) \
-                if today.day > 1 else today
+            try:
+                pet.birth_date = today.replace(year=today.year - 1)
+            except ValueError:  # 29 February in a non-leap previous year.
+                pet.birth_date = today.replace(year=today.year - 1, day=28)
             self.assertRegex(pet.age_display, r"^1 yr$")
 
 

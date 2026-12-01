@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 admin.site.site_header = _("PetBeacon Администрация")
 admin.site.site_title = _("PetBeacon Портал")
-admin.site.index_title = _("Управление на база данни за домашни любимци")
+admin.site.index_title = ""
 
 handler500 = 'petcare.views.server_error'
 
