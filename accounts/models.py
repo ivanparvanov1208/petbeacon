@@ -49,6 +49,30 @@ class UserProfile(models.Model):
         return self.role == self.ROLE_OWNER
 
 
+class PushDevice(models.Model):
+    """A phone that can receive Firebase Cloud Messaging notifications."""
+
+    PLATFORM_ANDROID = 'android'
+    PLATFORM_CHOICES = [(PLATFORM_ANDROID, 'Android')]
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='push_devices'
+    )
+    token = models.CharField(max_length=255, unique=True)
+    platform = models.CharField(
+        max_length=20, choices=PLATFORM_CHOICES, default=PLATFORM_ANDROID
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = gettext_lazy("Мобилно устройство")
+        verbose_name_plural = gettext_lazy("Мобилни устройства")
+
+    def __str__(self):
+        return f"{self.user.username} · {self.platform}"
+
+
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
     # User.save() also runs during login, so get_or_create avoids a redundant write.

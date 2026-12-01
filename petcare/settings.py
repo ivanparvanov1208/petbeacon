@@ -245,3 +245,10 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 REMINDER_EMAIL_LEAD_HOURS = int(os.environ.get('REMINDER_EMAIL_LEAD_HOURS', '24'))
 EMAIL_VERIFICATION_MAX_AGE = int(os.environ.get('EMAIL_VERIFICATION_MAX_AGE', '86400'))
 APP_BASE_URL = os.environ.get('APP_BASE_URL', 'http://127.0.0.1:8000').rstrip('/')
+
+# Firebase Cloud Messaging for mobile push notifications. Provide either the raw
+# service-account JSON (FCM_SERVICE_ACCOUNT_JSON) or a path to it on disk. Both
+# are secrets: keep them in .env / the panel environment, never in the repo.
+FCM_PROJECT_ID = os.environ.get('FCM_PROJECT_ID', '')
+FCM_SERVICE_ACCOUNT_FILE = os.environ.get('FCM_SERVICE_ACCOUNT_FILE', '')
+FCM_SERVICE_ACCOUNT_JSON = os.environ.get('FCM_SERVICE_ACCOUNT_JSON', '')

@@ -1,4 +1,7 @@
 from datetime import date, datetime, time, timedelta
+import json
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Avg, Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
@@ -23,7 +26,9 @@ from .forms import (
     MedicationForm, VetVisitForm, ReminderForm,
     ConsultationRequestForm, ConsultationMessageForm, VetReviewForm,
 )
-from accounts.models import UserProfile
+from accounts.models import UserProfile, PushDevice
+from accounts.email_notifications import send_consultation_request_notification
+from accounts.push_notifications import send_push_to_user
 
 PETS_PER_PAGE = 12
 REMINDERS_PER_PAGE = 20
@@ -276,8 +281,66 @@ def _complete_consultation_from_session(session):
         consultation.payment_status = Consultation.PAYMENT_COMPED
     else:
         return
+    was_open = consultation.status == Consultation.STATUS_OPEN
     consultation.status = Consultation.STATUS_OPEN
     consultation.save(update_fields=['payment_status', 'status', 'updated_at'])
+    if not was_open:
+        _notify_veterinarian_about_consultation(consultation)
+
+
+def _consultation_link(consultation):
+    path = reverse('pets:consultation_detail', kwargs={'pk': consultation.pk})
+    return f"{settings.APP_BASE_URL}{path}"
+
+
+def _notify_veterinarian_about_consultation(consultation):
+    """Email and push the chosen vet exactly once per paid consultation."""
+    veterinarian = consultation.veterinarian
+
+    if consultation.vet_email_sent_at is None:
+        try:
+            sent = send_consultation_request_notification(consultation)
+        except Exception:
+            logger.exception(
+                'Consultation %s: veterinarian email failed.', consultation.pk
+            )
+            sent = False
+        if sent:
+            sent_at = timezone.now()
+            Consultation.objects.filter(
+                pk=consultation.pk, vet_email_sent_at__isnull=True
+            ).update(vet_email_sent_at=sent_at)
+            consultation.vet_email_sent_at = sent_at
+
+    if consultation.vet_push_sent_at is None:
+        with override(settings.LANGUAGE_CODE):
+            title = _('Нова заявка за консултация')
+            body = _('%(pet)s · %(subject)s') % {
+                'pet': consultation.pet.name,
+                'subject': consultation.subject,
+            }
+        try:
+            delivered = send_push_to_user(
+                veterinarian,
+                title,
+                body,
+                url=_consultation_link(consultation),
+                data={
+                    'type': 'consultation_request',
+                    'consultation_id': consultation.pk,
+                },
+            )
+        except Exception:
+            logger.exception(
+                'Consultation %s: veterinarian push failed.', consultation.pk
+            )
+            delivered = 0
+        if delivered:
+            sent_at = timezone.now()
+            Consultation.objects.filter(
+                pk=consultation.pk, vet_push_sent_at__isnull=True
+            ).update(vet_push_sent_at=sent_at)
+            consultation.vet_push_sent_at = sent_at
 
 
 @login_required
@@ -971,6 +1034,30 @@ def mobile_reminders_feed_view(request):
         })
 
     return JsonResponse({'accountId': request.user.pk, 'reminders': items})
+
+
+@login_required
+@require_POST
+def mobile_push_register_view(request):
+    """Store the Firebase device token the Android app obtained for this user."""
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (UnicodeDecodeError, ValueError):
+        return HttpResponseBadRequest('Invalid JSON body.')
+
+    token = str(payload.get('token') or '').strip()
+    if not token or len(token) > 255:
+        return HttpResponseBadRequest('Invalid device token.')
+
+    platform = str(payload.get('platform') or PushDevice.PLATFORM_ANDROID).strip()
+    if platform not in dict(PushDevice.PLATFORM_CHOICES):
+        platform = PushDevice.PLATFORM_ANDROID
+
+    device, _created = PushDevice.objects.update_or_create(
+        token=token,
+        defaults={'user': request.user, 'platform': platform},
+    )
+    return JsonResponse({'ok': True, 'deviceId': device.pk})
 
 
 @login_required

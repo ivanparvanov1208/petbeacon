@@ -385,6 +385,25 @@
     if (typeof bridge.requestNotificationPermission === 'function') {
         bridge.requestNotificationPermission();
     }
+    var registerAttempts = 0;
+    function registerPushToken() {
+        if (typeof bridge.getPushToken !== 'function') return;
+        var token = bridge.getPushToken();
+        if (!token) {
+            if (registerAttempts++ < 5) setTimeout(registerPushToken, 3000);
+            return;
+        }
+        fetch("{% url 'pets:mobile_push_register' %}", {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ token: token, platform: 'android' })
+        }).catch(function () {});
+    }
+    registerPushToken();
     fetch("{% url 'pets:mobile_reminders_feed' %}", { credentials: 'same-origin' })
         .then(function (response) {
             if (!response.ok) throw new Error('Reminder sync failed');

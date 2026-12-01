@@ -56,6 +56,9 @@ msgstr "%(name)s · no reviews"
 msgid "%(name)s · ★%(average).1f (%(count)d отзива)"
 msgstr "%(name)s · ★%(average).1f (%(count)d reviews)"
 
+msgid "%(pet)s · %(subject)s"
+msgstr "%(pet)s · %(subject)s"
+
 msgid "%(pet)s · срок: %(due)s"
 msgstr "%(pet)s · due %(due)s"
 
@@ -97,6 +100,9 @@ msgstr "Documentation"
 
 msgid "Log out"
 msgstr "Log out"
+
+msgid "New PetBeacon consultation request: %(subject)s"
+msgstr "New PetBeacon consultation request: %(subject)s"
 
 msgid "New sign-in to your PetBeacon account"
 msgstr "New sign-in to your PetBeacon account"
@@ -697,6 +703,9 @@ msgstr "Close menu"
 msgid "Затвори съобщението"
 msgstr "Dismiss message"
 
+msgid "Заявена на"
+msgstr "Requested at"
+
 msgid "Заявете консултация, когато имате въпрос за здравето на любимеца."
 msgstr "Request a consultation if you have a question about your pet’s health."
 
@@ -729,6 +738,9 @@ msgstr "Hello, %(name)s! Thank you for registering with PetBeacon."
 
 msgid "Здравейте, %(name)s! Успешно влязохте в PetBeacon."
 msgstr "Hello, %(name)s! You signed in to PetBeacon successfully."
+
+msgid "Здравейте, %(vet_name)s!"
+msgstr "Hello, %(vet_name)s!"
 
 msgid "Здравен паспорт"
 msgstr "Health passport"
@@ -1066,6 +1078,12 @@ msgstr "Microchip: %(number)s"
 msgid "Минимум 8 символа"
 msgstr "At least 8 characters"
 
+msgid "Мобилни устройства"
+msgstr "Mobile devices"
+
+msgid "Мобилно устройство"
+msgstr "Mobile device"
+
 msgid "Можете да оставите отзив след приключване на консултацията."
 msgstr "You can leave a review after the consultation is complete."
 
@@ -1285,6 +1303,12 @@ msgstr "New medical record"
 msgid "Нов пациент"
 msgstr "New patient"
 
+msgid "Нова заявка за консултация"
+msgstr "New consultation request"
+
+msgid "Нова заявка за онлайн консултация"
+msgstr "New online consultation request"
+
 msgid "Нова консултация"
 msgstr "New consultation"
 
@@ -1447,6 +1471,9 @@ msgstr "Open the patient record to add a visit, medical record, vaccination, or 
 msgid "Отвори досие"
 msgstr "Open record"
 
+msgid "Отвори заявката"
+msgstr "Open the request"
+
 msgid "Отвори менюто"
 msgstr "Open menu"
 
@@ -1581,6 +1608,9 @@ msgstr "Field"
 
 msgid "Получавате това съобщение, защото имате включени имейл известия за напомняния в PetBeacon."
 msgstr "You received this email because reminder emails are enabled for you in PetBeacon."
+
+msgid "Получавате това съобщение, защото сте избран ветеринар в PetBeacon."
+msgstr "You are receiving this message because you are the selected veterinarian on PetBeacon."
 
 msgid "Попълни данни за демо профил на ветеринар"
 msgstr "Fill in the demo veterinarian account details"
@@ -1995,6 +2025,9 @@ msgstr "The cost"
 
 msgid "Стопанин"
 msgstr "Owner"
+
+msgid "Стопанин изпрати платена заявка за консултация и очаква вашия отговор."
+msgstr "A pet owner sent a paid consultation request and is waiting for your reply."
 
 msgid "Стопанин управлява любимците си, Ветеринар работи с медицинските им записи."
 msgstr "Owners manage their own pets, veterinarians work with their medical records."

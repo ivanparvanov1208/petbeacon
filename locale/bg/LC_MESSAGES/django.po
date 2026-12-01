@@ -56,6 +56,9 @@ msgid "%(name)s · няма отзиви"
 msgid "%(name)s · ★%(average).1f (%(count)d отзива)"
 # msgstr ""
 
+msgid "%(pet)s · %(subject)s"
+# msgstr ""
+
 msgid "%(pet)s · срок: %(due)s"
 # msgstr ""
 
@@ -96,6 +99,9 @@ msgid "Documentation"
 # msgstr ""
 
 msgid "Log out"
+# msgstr ""
+
+msgid "New PetBeacon consultation request: %(subject)s"
 # msgstr ""
 
 msgid "New sign-in to your PetBeacon account"
@@ -697,6 +703,9 @@ msgid "Затвори менюто"
 msgid "Затвори съобщението"
 # msgstr ""
 
+msgid "Заявена на"
+# msgstr ""
+
 msgid "Заявете консултация, когато имате въпрос за здравето на любимеца."
 # msgstr ""
 
@@ -728,6 +737,9 @@ msgid "Здравейте, %(name)s! Благодарим ви, че се рег
 # msgstr ""
 
 msgid "Здравейте, %(name)s! Успешно влязохте в PetBeacon."
+# msgstr ""
+
+msgid "Здравейте, %(vet_name)s!"
 # msgstr ""
 
 msgid "Здравен паспорт"
@@ -1066,6 +1078,12 @@ msgid "Микрочип: %(number)s"
 msgid "Минимум 8 символа"
 # msgstr ""
 
+msgid "Мобилни устройства"
+# msgstr ""
+
+msgid "Мобилно устройство"
+# msgstr ""
+
 msgid "Можете да оставите отзив след приключване на консултацията."
 # msgstr ""
 
@@ -1285,6 +1303,12 @@ msgid "Нов медицински запис"
 msgid "Нов пациент"
 # msgstr ""
 
+msgid "Нова заявка за консултация"
+# msgstr ""
+
+msgid "Нова заявка за онлайн консултация"
+# msgstr ""
+
 msgid "Нова консултация"
 # msgstr ""
 
@@ -1447,6 +1471,9 @@ msgid "Отворете досието на пациента, за да доба
 msgid "Отвори досие"
 # msgstr ""
 
+msgid "Отвори заявката"
+# msgstr ""
+
 msgid "Отвори менюто"
 # msgstr ""
 
@@ -1580,6 +1607,9 @@ msgid "Поле"
 # msgstr ""
 
 msgid "Получавате това съобщение, защото имате включени имейл известия за напомняния в PetBeacon."
+# msgstr ""
+
+msgid "Получавате това съобщение, защото сте избран ветеринар в PetBeacon."
 # msgstr ""
 
 msgid "Попълни данни за демо профил на ветеринар"
@@ -1994,6 +2024,9 @@ msgid "Стойността"
 # msgstr ""
 
 msgid "Стопанин"
+# msgstr ""
+
+msgid "Стопанин изпрати платена заявка за консултация и очаква вашия отговор."
 # msgstr ""
 
 msgid "Стопанин управлява любимците си, Ветеринар работи с медицинските им записи."

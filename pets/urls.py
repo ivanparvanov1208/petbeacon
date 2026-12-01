@@ -19,6 +19,7 @@ urlpatterns = [
     path('veterinarians/', views.vet_directory_view, name='vet_directory'),
     path('veterinarians/<int:vet_pk>/reviews/', views.vet_reviews_view, name='vet_reviews'),
     path('mobile/reminders/feed/', views.mobile_reminders_feed_view, name='mobile_reminders_feed'),
+    path('mobile/push/register/', views.mobile_push_register_view, name='mobile_push_register'),
     
     # Pets
     path('pets/', views.pet_list_view, name='pet_list'),

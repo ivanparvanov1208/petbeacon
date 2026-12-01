@@ -3,7 +3,7 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 from django.utils.translation import get_language, gettext_lazy
 from .email_notifications import send_account_change_notification, send_email_verification
-from .models import UserProfile
+from .models import UserProfile, PushDevice
 
 
 class UserProfileInline(admin.StackedInline):
@@ -94,6 +94,15 @@ class UserProfileAdmin(admin.ModelAdmin):
             send_account_change_notification(obj.user, language=get_language() or 'bg')
 
 
+class PushDeviceAdmin(admin.ModelAdmin):
+    list_display = ('user', 'platform', 'created_at', 'updated_at')
+    list_filter = ('platform',)
+    list_select_related = ('user',)
+    search_fields = ('user__username', 'user__email', 'token')
+    readonly_fields = ('created_at', 'updated_at')
+
+
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 admin.site.register(UserProfile, UserProfileAdmin)
+admin.site.register(PushDevice, PushDeviceAdmin)

@@ -97,3 +97,39 @@ def send_account_change_notification(user, recipient=None, language='bg'):
     )
 
 
+def send_consultation_request_notification(consultation, language='bg'):
+    """Tell a veterinarian that a paid consultation request is waiting for them."""
+    veterinarian = consultation.veterinarian
+    recipient = getattr(veterinarian, 'email', '')
+    if not recipient:
+        return False
+
+    owner = consultation.owner
+    with override(_language(language)):
+        subject = _('New PetBeacon consultation request: %(subject)s') % {
+            'subject': consultation.subject,
+        }
+        path = reverse('pets:consultation_detail', kwargs={'pk': consultation.pk})
+        consultation_url = urljoin(
+            f'{settings.APP_BASE_URL}/', path.lstrip('/')
+        )
+        requested_at = date_format(
+            timezone.localtime(consultation.created_at), 'DATETIME_FORMAT'
+        )
+    return _send_branded_email(
+        recipient,
+        subject,
+        'consultation_request_notification',
+        {
+            'consultation': consultation,
+            'vet': veterinarian,
+            'vet_name': veterinarian.get_full_name() or veterinarian.username,
+            'owner_name': owner.get_full_name() or owner.username,
+            'pet_name': consultation.pet.name,
+            'requested_at': requested_at,
+            'consultation_url': consultation_url,
+        },
+        language,
+    )
+
+

@@ -425,6 +425,8 @@ class Consultation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     closed_at = models.DateTimeField(null=True, blank=True)
+    vet_email_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+    vet_push_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ['-updated_at', '-created_at']

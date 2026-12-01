@@ -1,0 +1,18 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Здравейте, {{ vet_name }}!{% endblocktranslate %}
+
+{% translate "Получихте нова заявка за онлайн консултация в PetBeacon." %}
+
+{% translate "Тема" %}: {{ consultation.subject }}
+{% translate "Любимец" %}: {{ pet_name }}
+{% translate "Стопанин" %}: {{ owner_name }}
+{% translate "Цена" %}: {{ consultation.demo_price_display }}
+{% translate "Заявена на" %}: {{ requested_at }}
+
+{% translate "Отворете заявката, за да отговорите на стопанина:" %}
+{{ consultation_url }}
+
+{% translate "Получавате това съобщение, защото сте избран ветеринар в PetBeacon." %}
+
+--
+PetBeacon · {{ site_url }}
+{% endautoescape %}
