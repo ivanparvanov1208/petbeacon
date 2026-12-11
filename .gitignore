@@ -58,6 +58,9 @@ backups/
 *.key
 secrets.json
 
+# Firebase Android client config (project-specific, keep out of the repo)
+android/app/google-services.json
+
 # --- Test / coverage ---
 .coverage
 .coverage.*

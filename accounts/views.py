@@ -35,9 +35,10 @@ _LOCKOUT_PREFIX = 'login-lockout:'
 
 
 def _client_ip(request):
-    forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
-    if forwarded:
-        return forwarded.split(',')[0].strip()
+    if settings.TRUST_X_FORWARDED_FOR:
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
+        if forwarded:
+            return forwarded.split(',')[0].strip()
     return request.META.get('REMOTE_ADDR', 'unknown')
 
 
@@ -252,10 +253,26 @@ def profile_view(request):
     if request.method == 'POST':
         form = UserProfileUpdateForm(request.POST, instance=request.user)
         if form.is_valid():
+            new_email = (form.cleaned_data.get('email') or '').strip()
+            # An empty address cannot receive a verification link, so only
+            # treat a change to a real address as requiring re-verification.
+            email_changed = bool(new_email) and (
+                (request.user.email or '').casefold()
+                != new_email.casefold()
+            )
             form.save()
             profile.phone = form.cleaned_data.get('phone', '')
             profile.city = form.cleaned_data.get('city', '')
+            if email_changed:
+                profile.email_verified = False
             profile.save()
+            if email_changed:
+                send_email_verification(request.user, get_language() or 'bg')
+                messages.info(
+                    request,
+                    _("Изпратихме връзка за потвърждение на новия имейл адрес. "
+                      "Ще трябва да го потвърдите при следващ вход."),
+                )
             messages.success(request, _("Данните на вашия профил бяха обновени успешно!"))
             return redirect('accounts:profile')
     else:

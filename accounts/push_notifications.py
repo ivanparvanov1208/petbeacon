@@ -66,6 +66,7 @@ def _access_token():
         if not info:
             return ''
         try:
+            from google.auth.transport.requests import Request as GoogleAuthRequest
             from google.oauth2 import service_account
         except ImportError:
             logger.warning('google-auth is not installed; push notifications are disabled.')
@@ -75,7 +76,7 @@ def _access_token():
             credentials = service_account.Credentials.from_service_account_info(
                 info, scopes=[FCM_SCOPE]
             )
-            credentials.refresh(requests.Request())
+            credentials.refresh(GoogleAuthRequest())
         except Exception as error:
             logger.warning('FCM credentials refresh failed (%s).', type(error).__name__)
             return ''

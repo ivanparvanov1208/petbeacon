@@ -181,6 +181,12 @@ ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'doc', 'docx'
 
 LOGIN_MAX_ATTEMPTS = 5
 LOGIN_LOCKOUT_SECONDS = 300
+# Only trust X-Forwarded-For when a reverse proxy overwrites it. Otherwise a
+# client could set the header itself and bypass the per-IP login lockout.
+TRUST_X_FORWARDED_FOR = (
+    os.environ.get('DJANGO_TRUST_X_FORWARDED_FOR') == '1'
+    or os.environ.get('DJANGO_BEHIND_TLS_PROXY') == '1'
+)
 
 # Internationalization
 # Bulgarian is the source catalog. Use the bundled commands to extract and
@@ -242,6 +248,8 @@ EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() in {'1', 'true'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
+# Never let a slow or unreachable SMTP server stall a web request.
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 REMINDER_EMAIL_LEAD_HOURS = int(os.environ.get('REMINDER_EMAIL_LEAD_HOURS', '24'))
 EMAIL_VERIFICATION_MAX_AGE = int(os.environ.get('EMAIL_VERIFICATION_MAX_AGE', '86400'))
 APP_BASE_URL = os.environ.get('APP_BASE_URL', 'http://127.0.0.1:8000').rstrip('/')

@@ -174,7 +174,11 @@ class PushRegistrationTests(TestCase):
         self.assertFalse(PushDevice.objects.exists())
 
 
-@override_settings(FCM_PROJECT_ID='demo-project')
+@override_settings(
+    FCM_PROJECT_ID='demo-project',
+    FCM_SERVICE_ACCOUNT_JSON='',
+    FCM_SERVICE_ACCOUNT_FILE='',
+)
 class PushDeliveryTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user('push-target', password='test-password-123')

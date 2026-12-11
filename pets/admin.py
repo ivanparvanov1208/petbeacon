@@ -65,10 +65,11 @@ class PetAdmin(admin.ModelAdmin):
         """
         if formset.model is Reminder:
             language = get_language() or 'bg'
+            pet_owner_id = form.instance.owner_id or request.user.pk
             for reminder_form in formset.forms:
                 instance = reminder_form.instance
                 if instance.owner_id is None:
-                    instance.owner_id = request.user.pk
+                    instance.owner_id = pet_owner_id
                 if instance.pk is None:
                     instance.language = language
         super().save_formset(request, form, formset, change)

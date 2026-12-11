@@ -1,6 +1,7 @@
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from .models import Reminder, Pet
 
@@ -11,7 +12,7 @@ def petcare_badges(request):
     if not request.user.is_authenticated:
         return {}
 
-    today = date.today()
+    today = timezone.localdate()
     due_soon_limit = today + timedelta(days=DUE_SOON_WINDOW_DAYS)
 
     counts = (

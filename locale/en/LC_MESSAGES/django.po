@@ -796,6 +796,9 @@ msgstr "Send message"
 msgid "Изпратихме връзка за потвърждение до %(address)s. Отворете я, за да активирате профила си."
 msgstr "We sent a verification link to %(address)s. Open it to activate your account."
 
+msgid "Изпратихме връзка за потвърждение на новия имейл адрес. Ще трябва да го потвърдите при следващ вход."
+msgstr "We sent a confirmation link to the new email address. You will need to confirm it the next time you sign in."
+
 msgid "Изпращане на връзка за потвърждение | PetBeacon"
 msgstr "Resend verification link | PetBeacon"
 

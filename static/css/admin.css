@@ -1176,15 +1176,46 @@ p.help,
 form .help,
 div.help { color: var(--panel-muted); }
 
-.messagelist li {
-    border: 1px solid var(--panel-border);
-    border-radius: 0.7rem;
-    box-shadow: var(--panel-shadow);
+ul.messagelist {
+    margin: 0;
+    padding: 0;
 }
 
-.messagelist li.success {
+ul.messagelist li {
+    display: block;
+    margin: 0 0 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 0.7rem;
+    background: var(--panel-surface-raised);
+    box-shadow: var(--panel-shadow);
+    color: var(--panel-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+ul.messagelist li.success {
+    border-color: color-mix(in srgb, var(--panel-brand) 36%, var(--panel-border));
     background: var(--panel-brand-soft);
     color: var(--panel-brand-strong);
+}
+
+ul.messagelist li.warning {
+    border-color: color-mix(in srgb, #f4bb68 55%, var(--panel-border));
+    background: color-mix(in srgb, #f4bb68 20%, var(--panel-surface));
+    color: var(--panel-text);
+}
+
+ul.messagelist li.error {
+    border-color: #d75b50;
+    background: rgb(215 91 80 / 9%);
+    color: #b53d34;
+}
+
+ul.messagelist li.info,
+ul.messagelist li.debug {
+    background: var(--panel-surface-raised);
+    color: var(--panel-muted);
 }
 
 #changelist,

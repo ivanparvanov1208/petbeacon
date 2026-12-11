@@ -1,8 +1,7 @@
-from datetime import date
-
 from django import forms
 from django.db.models import Avg, Count
 from django.conf import settings
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from PIL import Image, UnidentifiedImageError
@@ -144,7 +143,7 @@ class PetForm(forms.ModelForm):
 
     def clean_birth_date(self):
         birth_date = self.cleaned_data.get('birth_date')
-        if birth_date and birth_date > date.today():
+        if birth_date and birth_date > timezone.localdate():
             raise forms.ValidationError(_("Датата на раждане не може да е в бъдещето."))
         return birth_date
 
@@ -190,7 +189,7 @@ class VaccinationForm(forms.ModelForm):
 
     def clean_date_administered(self):
         date_administered = self.cleaned_data.get('date_administered')
-        if date_administered and date_administered > date.today():
+        if date_administered and date_administered > timezone.localdate():
             raise forms.ValidationError(_("Датата на поставяне не може да е в бъдещето."))
         return date_administered
 

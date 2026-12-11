@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core import mail
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
@@ -240,6 +240,19 @@ class LoginRateLimitTests(TestCase):
             self.attempt()
 
         self.client.cookies.clear()
+
+        response = self.attempt()
+        self.assertTrue(response.context['locked_out'])
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    @override_settings(TRUST_X_FORWARDED_FOR=False)
+    def test_forwarded_for_header_cannot_bypass_lockout(self):
+        for index in range(self.max_attempts):
+            self.client.post(
+                self.url,
+                {'username': 'victim', 'password': 'wrong'},
+                HTTP_X_FORWARDED_FOR=f'203.0.113.{index + 1}',
+            )
 
         response = self.attempt()
         self.assertTrue(response.context['locked_out'])

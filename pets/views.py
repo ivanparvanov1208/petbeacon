@@ -1,8 +1,9 @@
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 import json
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.db.models import Avg, Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
@@ -87,7 +88,7 @@ def home_view(request):
 
 @login_required
 def dashboard_view(request):
-    today = date.today()
+    today = timezone.localdate()
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     user_pets = Pet.objects.filter(owner=request.user)
 
@@ -271,19 +272,25 @@ def _complete_consultation_from_session(session):
     consultation_id = _stripe_field(metadata, 'consultation_id')
     if not consultation_id:
         return
-    consultation = Consultation.objects.filter(pk=consultation_id).first()
-    if not consultation or _stripe_field(session, 'id') != consultation.stripe_session_id:
-        return
-    payment_status = _stripe_field(session, 'payment_status')
-    if payment_status == 'paid':
-        consultation.payment_status = Consultation.PAYMENT_PAID
-    elif payment_status == 'no_payment_required':
-        consultation.payment_status = Consultation.PAYMENT_COMPED
-    else:
-        return
-    was_open = consultation.status == Consultation.STATUS_OPEN
-    consultation.status = Consultation.STATUS_OPEN
-    consultation.save(update_fields=['payment_status', 'status', 'updated_at'])
+    # Lock the row so the redirect and the webhook cannot both notify the vet.
+    with transaction.atomic():
+        consultation = (
+            Consultation.objects.select_for_update()
+            .filter(pk=consultation_id)
+            .first()
+        )
+        if not consultation or _stripe_field(session, 'id') != consultation.stripe_session_id:
+            return
+        payment_status = _stripe_field(session, 'payment_status')
+        if payment_status == 'paid':
+            consultation.payment_status = Consultation.PAYMENT_PAID
+        elif payment_status == 'no_payment_required':
+            consultation.payment_status = Consultation.PAYMENT_COMPED
+        else:
+            return
+        was_open = consultation.status == Consultation.STATUS_OPEN
+        consultation.status = Consultation.STATUS_OPEN
+        consultation.save(update_fields=['payment_status', 'status', 'updated_at'])
     if not was_open:
         _notify_veterinarian_about_consultation(consultation)
 
@@ -649,7 +656,7 @@ def pet_passport_view(request, pk):
         'medications': pet.medications.all(),
         'medical_records': pet.medical_records.all(),
         'vet_visits': pet.vet_visits.all(),
-        'today': date.today(),
+        'today': timezone.localdate(),
     })
 
 
@@ -684,7 +691,7 @@ def vaccination_create_view(request, pet_pk):
             )
             return redirect(_pet_detail_url(pet.pk, tab="vaccinations"))
     else:
-        form = VaccinationForm(initial={'date_administered': date.today()})
+        form = VaccinationForm(initial={'date_administered': timezone.localdate()})
 
     return render(request, 'pets/vaccination_form.html', {
         'form': form,
@@ -743,7 +750,7 @@ def medical_record_create_view(request, pet_pk):
             messages.success(request, _("Медицинският запис '%(title)s' бе добавен успешно!") % {"title": rec.title})
             return redirect(_pet_detail_url(pet.pk, tab="records"))
     else:
-        form = MedicalRecordForm(initial={'date': date.today()})
+        form = MedicalRecordForm(initial={'date': timezone.localdate()})
 
     return render(request, 'pets/medical_record_form.html', {
         'form': form,
@@ -817,7 +824,7 @@ def medication_create_view(request, pet_pk):
             messages.success(request, _("Медикаментът '%(name)s' бе добавен успешно!") % {"name": med.name})
             return redirect(_pet_detail_url(pet.pk, tab="meds"))
     else:
-        form = MedicationForm(initial={'start_date': date.today()})
+        form = MedicationForm(initial={'start_date': timezone.localdate()})
 
     return render(request, 'pets/medication_form.html', {
         'form': form,
@@ -892,7 +899,7 @@ def vet_visit_create_view(request, pet_pk):
             messages.success(request, _("Ветеринарното посещение на %(name)s бе записано успешно!") % {"name": pet.name})
             return redirect(_pet_detail_url(pet.pk, tab="visits"))
     else:
-        form = VetVisitForm(initial={'visit_date': date.today()})
+        form = VetVisitForm(initial={'visit_date': timezone.localdate()})
 
     return render(request, 'pets/vet_visit_form.html', {
         'form': form,
@@ -939,7 +946,7 @@ def vet_visit_delete_view(request, pk):
 
 @login_required
 def reminder_list_view(request):
-    today = date.today()
+    today = timezone.localdate()
     # Load pet relations with the reminders to avoid per-row template queries.
     reminders = Reminder.objects.filter(owner=request.user).select_related('pet')
 
@@ -1062,7 +1069,7 @@ def mobile_push_register_view(request):
 
 @login_required
 def reminder_create_view(request):
-    initial_data = {'due_date': date.today()}
+    initial_data = {'due_date': timezone.localdate()}
     pet_id = request.GET.get('pet')
     if pet_id:
         initial_data['pet'] = pet_id

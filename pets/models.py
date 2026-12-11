@@ -5,7 +5,6 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.utils.translation import ngettext
-from datetime import date
 
 
 class Pet(models.Model):
@@ -84,7 +83,7 @@ class Pet(models.Model):
         if not self.birth_date:
             return self.approximate_age or _("Не е посочена")
 
-        today = date.today()
+        today = timezone.localdate()
         if self.birth_date > today:
             return _("Невалидна дата")
 
@@ -162,13 +161,13 @@ class Vaccination(models.Model):
     def is_overdue(self):
         if not self.next_due_date:
             return False
-        return self.next_due_date < date.today()
+        return self.next_due_date < timezone.localdate()
 
     @property
     def is_due_soon(self):
         if not self.next_due_date:
             return False
-        days = (self.next_due_date - date.today()).days
+        days = (self.next_due_date - timezone.localdate()).days
         return 0 <= days <= 30
 
     @property
@@ -184,7 +183,7 @@ class Vaccination(models.Model):
 
 class MedicalRecord(models.Model):
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='medical_records', verbose_name=gettext_lazy("Любимец"))
-    date = models.DateField(default=date.today, verbose_name=gettext_lazy("Дата на процедурата / прегледа"))
+    date = models.DateField(default=timezone.localdate, verbose_name=gettext_lazy("Дата на процедурата / прегледа"))
     title = models.CharField(
         max_length=200,
         verbose_name=gettext_lazy("Причина / Диагноза / Процедура"),
@@ -225,7 +224,7 @@ class Medication(models.Model):
         verbose_name=gettext_lazy("Честота на прием"),
         help_text=gettext_lazy("Напр. 2 пъти дневно, сутрин и вечер, на всеки 8 часа"),
     )
-    start_date = models.DateField(default=date.today, verbose_name=gettext_lazy("Начална дата"))
+    start_date = models.DateField(default=timezone.localdate, verbose_name=gettext_lazy("Начална дата"))
     end_date = models.DateField(null=True, blank=True, verbose_name=gettext_lazy("Крайна дата (по избор)"))
     instructions = models.TextField(
         blank=True,
@@ -256,7 +255,7 @@ class Medication(models.Model):
 
 class VetVisit(models.Model):
     pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name='vet_visits', verbose_name=gettext_lazy("Любимец"))
-    visit_date = models.DateField(default=date.today, verbose_name=gettext_lazy("Дата на посещението"))
+    visit_date = models.DateField(default=timezone.localdate, verbose_name=gettext_lazy("Дата на посещението"))
     clinic_name = models.CharField(max_length=150, verbose_name=gettext_lazy("Име на клиниката"))
     vet_name = models.CharField(max_length=150, blank=True, verbose_name=gettext_lazy("Име на лекаря"))
     phone = models.CharField(max_length=50, blank=True, verbose_name=gettext_lazy("Телефон за връзка с клиниката"))
@@ -359,7 +358,7 @@ class Reminder(models.Model):
 
     @property
     def days_until_due(self):
-        return (self.due_date - date.today()).days
+        return (self.due_date - timezone.localdate()).days
 
     @property
     def is_overdue(self):
