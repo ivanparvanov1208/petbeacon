@@ -84,15 +84,108 @@ def send_login_notification(user, language='bg'):
     )
 
 
-def send_account_change_notification(user, recipient=None, language='bg'):
+_ACCOUNT_CHANGE_FIELDS = (
+    'username',
+    'first_name',
+    'last_name',
+    'email',
+    'phone',
+    'city',
+    'role',
+    'is_active',
+    'is_staff',
+    'is_superuser',
+)
+
+
+def account_snapshot(user, profile=None):
+    """Collect the account values shown in change-notification emails."""
+    snapshot = {
+        'username': user.username,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'email': user.email,
+        'is_active': user.is_active,
+        'is_staff': user.is_staff,
+        'is_superuser': user.is_superuser,
+    }
+    if profile is not None:
+        snapshot.update({
+            'phone': profile.phone,
+            'city': profile.city,
+            'role': profile.role,
+        })
+    return snapshot
+
+
+def build_account_changes(before, after):
+    """Return ``(field, old_value, new_value)`` for every changed account field."""
+    changes = []
+    for field in _ACCOUNT_CHANGE_FIELDS:
+        if field not in before or field not in after:
+            continue
+        old_value = _normalise_account_value(before[field])
+        new_value = _normalise_account_value(after[field])
+        if old_value != new_value:
+            changes.append((field, old_value, new_value))
+    return changes
+
+
+def _normalise_account_value(value):
+    if isinstance(value, str):
+        return value.strip()
+    return value
+
+
+def _account_field_label(field):
+    labels = {
+        'username': _('Потребителско име'),
+        'first_name': _('Име'),
+        'last_name': _('Фамилия'),
+        'email': _('Имейл адрес'),
+        'phone': _('Телефон'),
+        'city': _('Град'),
+        'role': _('Роля'),
+        'is_active': _('Активен профил'),
+        'is_staff': _('Достъп до администрация'),
+        'is_superuser': _('Суперадминистратор'),
+    }
+    return labels.get(field, field)
+
+
+def _format_account_value(field, value):
+    if isinstance(value, bool):
+        return _('Да') if value else _('Не')
+    if field == 'role':
+        return {
+            'owner': _('Стопанин'),
+            'vet': _('Ветеринар'),
+        }.get(value, value or _('Не е зададено'))
+    text = '' if value is None else str(value).strip()
+    return text or _('Не е зададено')
+
+
+def send_account_change_notification(user, recipient=None, language='bg', changes=None):
     with override(_language(language)):
         subject = _('PetBeacon account information was updated')
         changed_at = date_format(timezone.localtime(), 'DATETIME_FORMAT')
+        rendered_changes = [
+            {
+                'label': _account_field_label(field),
+                'old': _format_account_value(field, old_value),
+                'new': _format_account_value(field, new_value),
+            }
+            for field, old_value, new_value in (changes or [])
+        ]
     return _send_branded_email(
         recipient if recipient is not None else user.email,
         subject,
         'account_change_notification',
-        {'user': user, 'changed_at': changed_at},
+        {
+            'user': user,
+            'changed_at': changed_at,
+            'changes': rendered_changes,
+        },
         language,
     )
 

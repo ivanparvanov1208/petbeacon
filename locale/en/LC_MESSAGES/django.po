@@ -158,11 +158,14 @@ msgstr "If you do not know the exact date of birth (e.g. '2 years')"
 msgid "Ако не сте влизали в профила си, сменете паролата си и се свържете с администратора."
 msgstr "If you did not sign in, change your password and contact the administrator."
 
-msgid "Ако не сте очаквали тази промяна, свържете се с администратора на PetBeacon."
-msgstr "If you did not expect this change, contact the PetBeacon administrator."
+msgid "Ако не сте направили тази промяна, свържете се с администратора на PetBeacon."
+msgstr "If you did not make this change, contact the PetBeacon administrator."
 
 msgid "Активен прием в момента"
 msgstr "Currently being administered"
+
+msgid "Активен профил"
+msgstr "Active account"
 
 msgid "Активирай отново"
 msgstr "Reactivate"
@@ -601,6 +604,9 @@ msgstr "Extra details, time to book..."
 msgid "Допълнителни указания..."
 msgstr "Additional instructions..."
 
+msgid "Достъп до администрация"
+msgstr "Admin access"
+
 msgid "Достъпът е отказан"
 msgstr "Access denied"
 
@@ -727,11 +733,11 @@ msgstr "Hello! It is almost time for your pet's care."
 msgid "Здравейте, %(name)s!"
 msgstr "Hello, %(name)s!"
 
-msgid "Здравейте, %(name)s! Администраторът обнови информацията в профила ви в PetBeacon."
-msgstr "Hello, %(name)s! An administrator updated your PetBeacon account information."
-
 msgid "Здравейте, %(name)s! Благодарим ви, че се регистрирахте в PetBeacon."
 msgstr "Hello, %(name)s! Thank you for registering with PetBeacon."
+
+msgid "Здравейте, %(name)s! Информацията в профила ви в PetBeacon беше обновена."
+msgstr "Hello, %(name)s! The information in your PetBeacon profile was updated."
 
 msgid "Здравейте, %(name)s! Успешно влязохте в PetBeacon."
 msgstr "Hello, %(name)s! You signed in to PetBeacon successfully."
@@ -1261,6 +1267,9 @@ msgstr "No"
 msgid "Не е въведено"
 msgstr "Not provided"
 
+msgid "Не е зададено"
+msgstr "Not set"
+
 msgid "Не е посочена"
 msgstr "Not specified"
 
@@ -1311,6 +1320,9 @@ msgstr "New online consultation request"
 
 msgid "Нова консултация"
 msgstr "New consultation"
+
+msgid "Нова стойност"
+msgstr "New value"
 
 msgid "Ново напомняне"
 msgstr "New reminder"
@@ -1783,6 +1795,9 @@ msgstr "Continue to Stripe Checkout · $0.00"
 msgid "Продължи към плащане"
 msgstr "Continue to checkout"
 
+msgid "Промени"
+msgstr "Changes"
+
 msgid "Промяна в профила ви"
 msgstr "A change to your account"
 
@@ -2014,6 +2029,9 @@ msgstr "Standard feeding routine."
 msgid "Стандартният микрочип има 15 цифри, въведени са %(count)d."
 msgstr "A standard microchip has 15 digits, %(count)d were entered."
 
+msgid "Стара стойност"
+msgstr "Old value"
+
 msgid "Статус"
 msgstr "Status"
 
@@ -2037,6 +2055,9 @@ msgstr "Page not found"
 
 msgid "Страницата не е намерена | PetBeacon"
 msgstr "Page not found | PetBeacon"
+
+msgid "Суперадминистратор"
+msgstr "Superuser"
 
 msgid "Съдържанието на файла не е валидно изображение. Уверете се, че качвате снимка, а не преименуван документ."
 msgstr "The file contents are not a valid image. Make sure you upload a photo, not a renamed document."

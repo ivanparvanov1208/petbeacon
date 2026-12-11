@@ -1,6 +1,9 @@
 {% load i18n %}{% translate "Промяна в профила ви в PetBeacon" %}
 
-{% blocktranslate with name=user.first_name|default:user.username %}Здравейте, {{ name }}! Администраторът обнови информацията в профила ви в PetBeacon.{% endblocktranslate %}
+{% blocktranslate with name=user.first_name|default:user.username %}Здравейте, {{ name }}! Информацията в профила ви в PetBeacon беше обновена.{% endblocktranslate %}
 
 {% translate "Дата и час" %}: {{ changed_at }}
-{% translate "Ако не сте очаквали тази промяна, свържете се с администратора на PetBeacon." %}
+{% if changes %}{% translate "Промени" %}:
+{% for change in changes %}- {{ change.label }}: {{ change.old }} → {{ change.new }}
+{% endfor %}{% endif %}
+{% translate "Ако не сте направили тази промяна, свържете се с администратора на PetBeacon." %}

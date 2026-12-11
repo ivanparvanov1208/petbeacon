@@ -14,6 +14,9 @@ from django.conf import settings
 from django.views.decorators.http import require_POST
 
 from .email_notifications import (
+    account_snapshot,
+    build_account_changes,
+    send_account_change_notification,
     send_email_verification,
     send_login_notification,
     verify_email_token,
@@ -251,14 +254,17 @@ def profile_view(request):
     profile, _profile_created = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
+        # ModelForm validation writes cleaned values onto its instance, so the
+        # "before" snapshot must be captured before the form is bound.
+        previous = account_snapshot(request.user, profile)
+        previous_email = previous['email'] or ''
         form = UserProfileUpdateForm(request.POST, instance=request.user)
         if form.is_valid():
             new_email = (form.cleaned_data.get('email') or '').strip()
             # An empty address cannot receive a verification link, so only
             # treat a change to a real address as requiring re-verification.
             email_changed = bool(new_email) and (
-                (request.user.email or '').casefold()
-                != new_email.casefold()
+                previous_email.casefold() != new_email.casefold()
             )
             form.save()
             profile.phone = form.cleaned_data.get('phone', '')
@@ -266,6 +272,16 @@ def profile_view(request):
             if email_changed:
                 profile.email_verified = False
             profile.save()
+            changes = build_account_changes(
+                previous, account_snapshot(request.user, profile)
+            )
+            if changes:
+                send_account_change_notification(
+                    request.user,
+                    recipient=previous['email'] if email_changed else None,
+                    language=get_language() or 'bg',
+                    changes=changes,
+                )
             if email_changed:
                 send_email_verification(request.user, get_language() or 'bg')
                 messages.info(

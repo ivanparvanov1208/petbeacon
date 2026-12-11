@@ -2,7 +2,12 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
 from django.utils.translation import get_language, gettext_lazy
-from .email_notifications import send_account_change_notification, send_email_verification
+from .email_notifications import (
+    account_snapshot,
+    build_account_changes,
+    send_account_change_notification,
+    send_email_verification,
+)
 from .models import UserProfile, PushDevice
 
 
@@ -18,12 +23,18 @@ class UserAdmin(BaseUserAdmin):
 
     def save_model(self, request, obj, form, change):
         obj._previous_admin_email = None
-        obj._admin_user_changed = False
+        obj._admin_user_changes = []
         if change:
             previous = User.objects.get(pk=obj.pk)
+            previous_profile = UserProfile.objects.filter(user=previous).first()
             obj._previous_admin_email = previous.email
-            obj._admin_user_changed = bool(form.changed_data)
-        super().save_model(request, obj, form, change)
+            before = account_snapshot(previous, previous_profile)
+            super().save_model(request, obj, form, change)
+            obj._admin_user_changes = build_account_changes(
+                before, account_snapshot(obj, previous_profile)
+            )
+        else:
+            super().save_model(request, obj, form, change)
 
     def save_related(self, request, form, formsets, change):
         obj = form.instance
@@ -38,14 +49,14 @@ class UserAdmin(BaseUserAdmin):
             return
 
         profile, _created = UserProfile.objects.get_or_create(user=obj)
-        profile_after = {
-            'role': profile.role,
-            'phone': profile.phone,
-            'city': profile.city,
-        }
-        profile_changed = profile_before is not None and any(
-            profile_before[field] != profile_after[field] for field in profile_after
-        )
+        profile_changes = []
+        if profile_before is not None:
+            profile_changes = build_account_changes(profile_before, {
+                'role': profile.role,
+                'phone': profile.phone,
+                'city': profile.city,
+            })
+        changes = list(getattr(obj, '_admin_user_changes', [])) + profile_changes
         previous_email = getattr(obj, '_previous_admin_email', None) or ''
         email_changed = previous_email.casefold() != (obj.email or '').casefold()
 
@@ -54,14 +65,19 @@ class UserAdmin(BaseUserAdmin):
             profile.save(update_fields=['email_verified'])
             if previous_email:
                 send_account_change_notification(
-                    obj, recipient=previous_email, language=get_language() or 'bg'
+                    obj,
+                    recipient=previous_email,
+                    language=get_language() or 'bg',
+                    changes=changes,
                 )
             if obj.email:
                 send_email_verification(obj, get_language() or 'bg')
             return
 
-        if getattr(obj, '_admin_user_changed', False) or profile_changed:
-            send_account_change_notification(obj, language=get_language() or 'bg')
+        if changes:
+            send_account_change_notification(
+                obj, language=get_language() or 'bg', changes=changes
+            )
 
     def get_inline_instances(self, request, obj=None):
         # The post_save signal creates the profile when a new user is saved.
@@ -87,11 +103,25 @@ class UserProfileAdmin(admin.ModelAdmin):
         if change:
             previous = UserProfile.objects.get(pk=obj.pk)
         super().save_model(request, obj, form, change)
-        if change and previous and any(
-            getattr(previous, field) != getattr(obj, field)
-            for field in ('role', 'phone', 'city')
-        ):
-            send_account_change_notification(obj.user, language=get_language() or 'bg')
+        if change and previous:
+            changes = build_account_changes(
+                {
+                    'role': previous.role,
+                    'phone': previous.phone,
+                    'city': previous.city,
+                },
+                {
+                    'role': obj.role,
+                    'phone': obj.phone,
+                    'city': obj.city,
+                },
+            )
+            if changes:
+                send_account_change_notification(
+                    obj.user,
+                    language=get_language() or 'bg',
+                    changes=changes,
+                )
 
 
 class PushDeviceAdmin(admin.ModelAdmin):

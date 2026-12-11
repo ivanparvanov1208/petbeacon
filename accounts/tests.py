@@ -312,3 +312,150 @@ class LogoutTests(TestCase):
         response = self.client.post(reverse('accounts:logout'))
         self.assertEqual(response.status_code, 302)
         self.assertNotIn('_auth_user_id', self.client.session)
+
+
+def _message_body(message):
+    return message.body + ''.join(
+        text for text, _mime in message.alternatives
+    )
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class ProfileUpdateNotificationTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='notifyme', password='password123',
+            email='notifyme@example.com', first_name='Иван', last_name='Иванов',
+        )
+        profile = self.user.profile
+        profile.phone = '+359 88 000 0000'
+        profile.city = 'София'
+        profile.save()
+        self.client.force_login(self.user)
+        self.url = reverse('accounts:profile')
+
+    def payload(self, **overrides):
+        data = {
+            'first_name': 'Иван',
+            'last_name': 'Иванов',
+            'email': 'notifyme@example.com',
+            'phone': '+359 88 000 0000',
+            'city': 'София',
+        }
+        data.update(overrides)
+        return data
+
+    def test_changed_fields_are_listed_in_the_notification(self):
+        self.client.post(
+            self.url,
+            self.payload(first_name='Петър', phone='+359 88 111 1111'),
+        )
+
+        self.assertEqual(len(mail.outbox), 1)
+        body = _message_body(mail.outbox[0])
+        self.assertIn('Име', body)
+        self.assertIn('Петър', body)
+        self.assertIn('Телефон', body)
+        self.assertIn('+359 88 111 1111', body)
+        self.assertNotIn('Фамилия', body)
+        self.assertNotIn('Град', body)
+
+    def test_unchanged_profile_sends_no_notification(self):
+        self.client.post(self.url, self.payload())
+        self.assertEqual(mail.outbox, [])
+
+    def test_email_change_notifies_the_previous_address(self):
+        self.client.post(self.url, self.payload(email='new@example.com'))
+
+        recipients = [message.to[0] for message in mail.outbox]
+        self.assertIn('notifyme@example.com', recipients)
+        self.assertIn('new@example.com', recipients)
+
+        change_message = next(
+            message for message in mail.outbox
+            if message.to[0] == 'notifyme@example.com'
+        )
+        body = _message_body(change_message)
+        self.assertIn('Имейл адрес', body)
+        self.assertIn('new@example.com', body)
+
+
+@override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
+class AdminAccountChangeNotificationTests(TestCase):
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser(
+            username='admin-notifier', password='password123',
+            email='admin@example.com',
+        )
+        self.user = User.objects.create_user(
+            username='managed', password='password123',
+            email='managed@example.com', first_name='Мария', last_name='Петрова',
+        )
+        self.profile = self.user.profile
+        self.profile.phone = '+359 88 222 2222'
+        self.profile.city = 'Пловдив'
+        self.profile.save()
+        self.client.force_login(self.admin_user)
+        self.url = reverse('admin:auth_user_change', args=[self.user.pk])
+
+    def payload(self, **overrides):
+        data = {
+            'username': 'managed',
+            'first_name': 'Мария',
+            'last_name': 'Петрова',
+            'email': 'managed@example.com',
+            'is_active': 'on',
+            'date_joined_0': self.user.date_joined.strftime('%Y-%m-%d'),
+            'date_joined_1': self.user.date_joined.strftime('%H:%M:%S'),
+            'profile-TOTAL_FORMS': '1',
+            'profile-INITIAL_FORMS': '1',
+            'profile-MIN_NUM_FORMS': '0',
+            'profile-MAX_NUM_FORMS': '1',
+            'profile-0-id': str(self.profile.pk),
+            'profile-0-role': 'owner',
+            'profile-0-phone': '+359 88 222 2222',
+            'profile-0-city': 'Пловдив',
+            '_save': 'Запази',
+        }
+        data.update(overrides)
+        return data
+
+    def test_admin_change_notification_lists_updated_user_fields(self):
+        response = self.client.post(self.url, self.payload(first_name='Елена'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        body = _message_body(mail.outbox[0])
+        self.assertIn('Име', body)
+        self.assertIn('Мария', body)
+        self.assertIn('Елена', body)
+
+    def test_admin_change_notification_lists_updated_profile_fields(self):
+        response = self.client.post(
+            self.url,
+            self.payload(**{'profile-0-phone': '+359 88 333 3333'}),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        body = _message_body(mail.outbox[0])
+        self.assertIn('Телефон', body)
+        self.assertIn('+359 88 333 3333', body)
+
+    def test_admin_email_change_notifies_previous_address(self):
+        response = self.client.post(
+            self.url, self.payload(email='new-managed@example.com')
+        )
+
+        self.assertEqual(response.status_code, 302)
+        recipients = [message.to[0] for message in mail.outbox]
+        self.assertIn('managed@example.com', recipients)
+        self.assertIn('new-managed@example.com', recipients)
+
+        change_message = next(
+            message for message in mail.outbox
+            if message.to[0] == 'managed@example.com'
+        )
+        body = _message_body(change_message)
+        self.assertIn('Имейл адрес', body)
+        self.assertIn('new-managed@example.com', body)
